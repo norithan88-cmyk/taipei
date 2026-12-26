@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm');
+const js=fs.readFileSync(__dirname+'/index.html','utf8').match(/<script>([\s\S]*?)<\/script>/)[1],t={};vm.runInNewContext(js,{document:{getElementById:()=>({dataset:{}})},__TPE_TEST__:t});
+const id=s=>Object.keys(t.nodes).find(k=>t.nodes[k][0]===s);
+const dest=id('台北101/世貿');
+let r=t.solve('A12',dest);
+assert.equal(r[0].fare[0],185);assert.equal(r[0].legs[0].time,35);assert.equal(r[0].changes,1);assert.ok(r.some(x=>x.legs[0].line.id==='1819'));
+r=t.solve('A13',t.mainId);assert.equal(r[0].fare[0],160);assert.equal(r[0].legs[0].time,39);assert.ok(r.some(x=>x.fare?.[0]===133));
+assert.equal(t.solve(t.mainId,dest)[0].fare[0],25);
+assert.equal(t.solve(t.mainId,'A1').length,0);
+assert.ok(t.solve('BR01','R28').length);
+assert.equal(t.solve('A12',dest,'bus').length,0);
+assert.ok(t.solve('A12',dest,'mixed').every(x=>x.legs.some(l=>l.line.type==='bus')));
+assert.equal(t.solve('A12',dest,'ride').length,0);
+for(const l of t.lines)for(const id of l.st)assert.ok(t.nodes[id]);
+console.log('PASS: route solver, fares, all line station references, mode filters');
