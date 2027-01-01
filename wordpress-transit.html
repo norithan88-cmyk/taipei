@@ -66,7 +66,7 @@ const dir=(a,b,mode)=>"https://www.google.com/maps/dir/?api=1&origin="+encodeURI
 const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;};
 function link(txt,url,cls){const e=el("a",txt,cls);e.href=url;e.target="_blank";e.rel="noopener";return e;}
 const localMoney=n=>"NT$"+Math.round(n).toLocaleString("en-US");
-function converted(lo,hi=lo){if(!fx)return "";const local=fx.twd,yen=fx.jpy;if(!(local>0))return "";if(!(yen>0))return "";const j=n=>"¥"+Math.round(n*yen/local).toLocaleString("en-US"),u=n=>"US$"+(n/local).toFixed(2);return " (≈ "+j(lo)+(lo===hi?"":"–"+j(hi))+" / "+u(lo)+(lo===hi?"":"–"+u(hi))+")";}
+function converted(lo,hi=lo){if(!fx)return "";const local=fx.twd,yen=fx.jpy;if(!(local>0))return "";if(!(yen>0))return "";const approx=lang==="ja"?"約":"≈ ",less=String.fromCharCode(60),j=n=>(n>0?n*yen/local < 0.5:false)?less+"¥1":"¥"+Math.round(n*yen/local).toLocaleString("en-US"),u=n=>(n>0?n/local < 0.05:false)?less+"US$0.1":"US$"+(n/local).toFixed(1),range=fmt=>{const a=fmt(lo),b=fmt(hi);return a===b?a:a+"–"+b;};return " ("+approx+range(j)+" / "+approx+range(u)+")";}
 const money=n=>localMoney(n)+converted(n);
 const ftext=(f,n=1)=>f?localMoney(f[0]*n)+(f[0]===f[1]?"":"–"+localMoney(f[1]*n))+converted(f[0]*n,f[1]*n):"";
 const passengers=()=>Number($("people").value);
